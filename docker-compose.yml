@@ -1,0 +1,36 @@
+version: '3.3'
+services:
+  # 1. Database: MongoDB
+  db-mongo:
+    image: mongo:latest
+    container_name: my_mongo
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo-data:/data/db
+
+  # 2. Backend: Java Spring Boot
+  backend-java:
+    build: ./backend
+    container_name: my_java_api
+    ports:
+      - "8082:8080" # Cổng ngoài 8082
+    depends_on:
+      - db-mongo
+    environment:
+      SPRING_DATA_MONGODB_URI: mongodb://my_mongo:27017/testdb
+
+  # 3. Frontend: Vue.js
+  frontend-vue:
+    image: node:22-alpine
+    container_name: my_vue_app
+    working_dir: /app
+    # Lệnh giữ container sống để ta cài Vue sau
+    command: sh -c "npm install -g http-server && tail -f /dev/null"
+    ports:
+      - "8081:5173" # Cổng ngoài 8081
+    volumes:
+      - ./frontend:/app
+
+volumes:
+  mongo-data:
